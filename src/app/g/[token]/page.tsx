@@ -25,6 +25,7 @@ export default async function Dashboard({ params, searchParams }: { params: Prom
   const overFree = !org.unlocked && people.length > FREE_PARTICIPANT_LIMIT;
   const atFreeLimit = !org.unlocked && people.length >= FREE_PARTICIPANT_LIMIT;
   const exSet = new Set(data.exclusions.map((e) => `${e.giverId}:${e.receiverId}`));
+  const cardUrl = `/api/share-card?${new URLSearchParams({ name: group.name, ...(group.exchangeDate ? { date: group.exchangeDate } : {}), ...(group.budget ? { budget: group.budget } : {}) }).toString()}`;
   const inviteText = (p: { name: string; token: string }) => `Hi ${p.name}! Here's your private Secret Santa link for ${group.name}: ${base}/r/${p.token}`;
 
   return (
@@ -99,6 +100,17 @@ export default async function Dashboard({ params, searchParams }: { params: Prom
             <Submit variant="secondary">Save exclusions</Submit>
           </form>
         )}
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="text-xl font-bold">Invite card</h2>
+        <p className="text-sm">A picture for your group chat. It shows the group name, date and budget, never anyone&apos;s match.</p>
+        <div className="flex flex-wrap gap-2">
+          <Button asChild variant="secondary" size="sm">
+            <a href={cardUrl} target="_blank" rel="noopener noreferrer">View invite card</a>
+          </Button>
+          <CopyButton text={`${base}${cardUrl}`} label="Copy image link" />
+        </div>
       </section>
 
       <section className="space-y-2">
