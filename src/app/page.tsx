@@ -31,6 +31,15 @@ export default function Home() {
         <h2 className="text-xl font-bold">Free up to 6. $5 once for more.</h2>
         <p className="text-sm">Bigger groups, exclusions and wishlists with gift links, for all your groups. No subscription, 14-day refund. <Link className="underline" href="/pricing">See pricing</Link></p>
       </Card>
+      <nav aria-label="Guides" className="space-y-1 text-sm">
+        <p className="font-semibold text-evergreen">Guides</p>
+        <ul className="space-y-1">
+          <li><Link className="underline" href="/secret-santa-generator">Secret Santa generator</Link></li>
+          <li><Link className="underline" href="/secret-santa-generator-with-exclusions">Generator with exclusions</Link></li>
+          <li><Link className="underline" href="/secret-santa-wishlist">Wishlists with gift links</Link></li>
+          <li><Link className="underline" href="/secret-santa-for-work">Office Secret Santa</Link></li>
+        </ul>
+      </nav>
     </div>
   );
 }

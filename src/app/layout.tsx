@@ -10,6 +10,9 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "sw
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#1F4D3A" };
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE.baseUrl),
+  openGraph: { siteName: SITE.name, type: "website" },
+  twitter: { card: "summary_large_image" },
   title: "Secret Santa, sorted in 60 seconds",
   description: "A calm Secret Santa organizer. No accounts for your friends, no spam. Free up to 6 people.",
 };
