@@ -10,7 +10,8 @@ const url = process.env.TEST_DATABASE_URL;
 
 describe.skipIf(!url)("paywall and paid features (real database)", () => {
   let g: typeof import("@/lib/groups");
-  const email = `it-${Date.now()}@example.test`;
+  const run = `${Date.now()}`; // webhook event ids are unique forever, so each run needs its own
+  const email = `it-${run}@example.test`;
   const names = ["Ana", "Ben", "Cleo", "Dan", "Eve", "Fay", "Gus"];
   let adminToken: string;
 
@@ -34,8 +35,8 @@ describe.skipIf(!url)("paywall and paid features (real database)", () => {
   });
 
   it("a paid webhook unlocks, and replaying it is harmless", async () => {
-    await pay("evt-paid-1");
-    await pay("evt-paid-1");
+    await pay(`evt-paid-${run}`);
+    await pay(`evt-paid-${run}`);
     expect((await load()).org.unlocked).toBe(true);
   });
 
@@ -83,7 +84,7 @@ describe.skipIf(!url)("paywall and paid features (real database)", () => {
   });
 
   it("a full refund locks everything again", async () => {
-    await pay("evt-refund-1", "refunded");
+    await pay(`evt-refund-${run}`, "refunded");
     expect((await load()).org.unlocked).toBe(false);
     const d = await load();
     await expect(g.addPerson(adminToken, "Ivy")).rejects.toBeInstanceOf(g.GateError);
