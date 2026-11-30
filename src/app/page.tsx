@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
+import { GiftIllustration } from "@/components/GiftIllustration";
 import { Button } from "@/components/ui/button";
 
 export default function Home() {
@@ -9,6 +10,7 @@ export default function Home() {
         <h1 className="text-4xl font-bold leading-tight">Secret Santa, sorted in 60 seconds.</h1>
         <p className="text-lg">No signup for your friends. Free up to 6 people. Everyone gets a private link.</p>
         <Button asChild className="w-full sm:w-auto"><Link href="/new">Start your group</Link></Button>
+        <GiftIllustration className="mx-auto mt-4 w-full max-w-xs" />
       </section>
       <ol className="grid gap-3">
         {[
