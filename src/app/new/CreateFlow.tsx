@@ -32,7 +32,7 @@ export function CreateFlow() {
           <label className="block">Date (optional)<Input type="date" className="mt-1" value={v.exchangeDate} onChange={set("exchangeDate")} /></label>
           <label className="block">Budget (optional)<Input className="mt-1" value={v.budget} onChange={set("budget")} placeholder="$20" /></label>
           <label className="block">Your email<Input type="email" className="mt-1" value={v.organizerEmail} onChange={set("organizerEmail")} placeholder="you@example.com" />
-            <span className="text-sm text-evergreen/70">Only used for your organizer dashboard link.</span></label>
+            <span className="text-sm text-muted">Only used for your organizer dashboard link.</span></label>
           <Button type="button" className="w-full" disabled={!v.name.trim() || !v.organizerEmail.includes("@")} onClick={() => setStep(2)}>Next</Button>
         </section>
       )}
