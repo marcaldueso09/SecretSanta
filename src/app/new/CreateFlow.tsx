@@ -2,14 +2,17 @@
 import { useActionState, useState } from "react";
 import { createGroupAction } from "@/app/actions";
 import { Submit } from "@/components/Submit";
+import { NamesInput, type Person } from "./NamesInput";
 import { FREE_PARTICIPANT_LIMIT, UNLOCK_PRICE_USD } from "@/lib/entitlements";
 
 export function CreateFlow() {
   const [step, setStep] = useState(1);
   const [state, action] = useActionState(createGroupAction, undefined);
-  const [v, setV] = useState({ organizerEmail: "", name: "", exchangeDate: "", budget: "", people: "" });
-  const set = (k: keyof typeof v) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setV({ ...v, [k]: e.target.value });
-  const names = v.people.split("\n").map((l) => l.trim()).filter(Boolean);
+  const [v, setV] = useState({ organizerEmail: "", name: "", exchangeDate: "", budget: "" });
+  const [people, setPeople] = useState<Person[]>([{ name: "", email: "" }, { name: "", email: "" }]);
+  const set = (k: keyof typeof v) => (e: React.ChangeEvent<HTMLInputElement>) => setV({ ...v, [k]: e.target.value });
+  const filledPeople = people.filter((p) => p.name.trim());
+  const names = filledPeople.map((p) => p.name.trim());
   const over = names.length > FREE_PARTICIPANT_LIMIT;
 
   return (
@@ -17,6 +20,7 @@ export function CreateFlow() {
       <p className="text-sm font-semibold text-evergreen">Step {step} of 3</p>
       {/* Values live in hidden inputs so every step's data is submitted. */}
       {Object.entries(v).map(([k, val]) => <input key={k} type="hidden" name={k} value={val} />)}
+      <input type="hidden" name="people" value={JSON.stringify(filledPeople)} />
 
       {step === 1 && (
         <section className="space-y-4">
@@ -33,9 +37,7 @@ export function CreateFlow() {
       {step === 2 && (
         <section className="space-y-4">
           <h1 className="text-3xl font-bold">Who&apos;s playing?</h1>
-          <label className="block">One name per line. Email is optional, add it after the name.
-            <textarea className="input mt-1 min-h-40 py-3" value={v.people} onChange={set("people")} placeholder={"Ana\nBen ben@example.com\nCleo"} /></label>
-          <p className={`text-sm font-semibold ${over ? "text-berry" : "text-evergreen"}`}>{names.length} / {FREE_PARTICIPANT_LIMIT} free</p>
+          <NamesInput people={people} onChange={setPeople} />
           {over && <p className="card text-sm">More than {FREE_PARTICIPANT_LIMIT} people needs the ${UNLOCK_PRICE_USD} one-time unlock. Set everything up now and unlock when you&apos;re ready to draw.</p>}
           <div className="flex gap-3">
             <button type="button" className="btn btn-secondary" onClick={() => setStep(1)}>Back</button>

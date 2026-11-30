@@ -1,7 +1,13 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { Fraunces, Inter } from "next/font/google";
 import Link from "next/link";
 import "./globals.css";
 import { SITE } from "@/lib/site";
+
+const fraunces = Fraunces({ subsets: ["latin"], weight: ["600", "700"], variable: "--font-fraunces", display: "swap" });
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#1F4D3A" };
 
 export const metadata: Metadata = {
   title: "Secret Santa, sorted in 60 seconds",
@@ -10,12 +16,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        {/* TrustMRR tracker snippet: paste it here once Marc has it. */}
-        <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
-      </head>
+    <html lang="en" className={`${fraunces.variable} ${inter.variable}`}>
+      {/* TrustMRR tracker snippet: paste it here once Marc has it. */}
       <body className="min-h-screen antialiased">
         <header className="mx-auto flex max-w-xl items-center justify-between px-5 py-4">
           <Link href="/" className="font-display text-xl font-bold text-evergreen">{SITE.name}</Link>

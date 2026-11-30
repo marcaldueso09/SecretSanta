@@ -3,6 +3,7 @@ import { addPersonAction, drawAction, removePersonAction, saveExclusionsAction }
 import { Submit } from "@/components/Submit";
 import { UnlockCard } from "@/components/Unlock";
 import { ActionForm } from "./ActionForm";
+import { DrawForm } from "./DrawForm";
 import { CopyButton } from "./CopyButton";
 import { FREE_PARTICIPANT_LIMIT } from "@/lib/entitlements";
 import { loadGroupByAdmin } from "@/lib/groups";
@@ -61,7 +62,7 @@ export default async function Dashboard({ params, searchParams }: { params: Prom
       {!drawn && people.length >= 2 && (
         overFree
           ? <UnlockCard token={token} reason={`${people.length} people is over the free limit of ${FREE_PARTICIPANT_LIMIT}. Unlock to draw.`} />
-          : <div className="card space-y-2"><p className="font-semibold text-evergreen">Set any exclusions below, then draw.</p><ActionForm action={drawAction.bind(null, token)} submit="Draw names" /></div>
+          : <div className="card space-y-3"><p className="text-sm">Everything set? Exclusions (below) must be saved before you draw.</p><DrawForm action={drawAction.bind(null, token)} people={people.map((p) => ({ id: p.id, name: p.name }))} /></div>
       )}
 
       <section className="space-y-3">
