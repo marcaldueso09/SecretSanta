@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { ViralFooter } from "@/components/ViralFooter";
 import { loadByParticipantToken, markSeen } from "@/lib/groups";
 import { Reveal } from "./Reveal";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 
 export const dynamic = "force-dynamic";
 export const metadata = { robots: { index: false } };
@@ -15,7 +17,7 @@ export default async function RevealPage({ params, searchParams }: { params: Pro
   const { me, group, target, unlocked } = ctx;
 
   if (!target) {
-    return <div className="card mt-8"><h1 className="text-2xl font-bold">Hi {me.name}</h1><p>Names haven&apos;t been drawn yet. Check back soon.</p></div>;
+    return <Card  className="mt-8"><h1 className="text-2xl font-bold">Hi {me.name}</h1><p>Names haven&apos;t been drawn yet. Check back soon.</p></Card>;
   }
   // Mark seen only when they actually tap to reveal (see Reveal), not on page load.
   return (
@@ -25,15 +27,15 @@ export default async function RevealPage({ params, searchParams }: { params: Pro
       <p className="text-center text-sm">{[group.name, group.exchangeDate, group.budget && `Budget ${group.budget}`].filter(Boolean).join(" · ")}</p>
       {unlocked && (
         <div className="flex flex-col gap-3">
-          <Link className="btn btn-secondary" href={`/r/${token}/wishlist`}>Wishlists</Link>
+          <Button asChild variant="secondary"><Link href={`/r/${token}/wishlist`}>Wishlists</Link></Button>
         </div>
       )}
       {org && org === group.adminToken && (
-        <div className="card space-y-2 text-center">
+        <Card  className="space-y-2 text-center">
           <p className="font-semibold text-evergreen">Names are drawn!</p>
           <p className="text-sm">Now send everyone else their own private link from your dashboard.</p>
-          <Link className="btn btn-primary" href={`/g/${org}`}>Go to my dashboard</Link>
-        </div>
+          <Button asChild><Link href={`/g/${org}`}>Go to my dashboard</Link></Button>
+        </Card>
       )}
       <ViralFooter />
     </div>

@@ -6,6 +6,7 @@
   --color-berry: #c8374b;
   --color-gold: #e9b44c;
   --color-ink: #1d2b24;
+  --color-muted: #4a6657; /* 6.3:1 on white, 5.9:1 on paper */
   --font-display: var(--font-fraunces), Georgia, serif;
   --font-sans: var(--font-inter), system-ui, sans-serif;
   --radius-card: 16px;
@@ -14,12 +15,6 @@
 body { background: var(--color-paper); color: var(--color-ink); font-family: var(--font-sans); }
 h1, h2, h3 { font-family: var(--font-display); color: var(--color-evergreen); }
 
-.btn { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; border-radius: 9999px; padding: 0 1.5rem; font-weight: 600; cursor: pointer; }
-.btn-primary { background: var(--color-berry); color: white; }
-.btn-secondary { background: white; color: var(--color-evergreen); border: 1.5px solid var(--color-evergreen); }
-.card { background: white; border-radius: var(--radius-card); padding: 1.25rem; box-shadow: 0 1px 0 rgb(31 77 58 / 0.08), 0 8px 24px -12px rgb(31 77 58 / 0.18); }
-.input { width: 100%; min-height: 48px; border-radius: 12px; border: 1.5px solid #d9d2c3; padding: 0 0.875rem; background: white; }
-.input:focus { outline: 2px solid var(--color-gold); border-color: var(--color-evergreen); }
 
 .flip { animation: flip 0.8s ease both; }
 @keyframes flip { from { transform: rotateY(90deg); opacity: 0; } to { transform: rotateY(0); opacity: 1; } }
