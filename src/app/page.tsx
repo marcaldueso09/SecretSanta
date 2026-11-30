@@ -11,8 +11,8 @@ export default function Home() {
       <ol className="grid gap-3">
         {[
           ["1", "Add names", "Type them in, or paste a list."],
-          ["2", "Draw", "No one gets themselves. Exclusions supported."],
-          ["3", "Share private links", "Each person taps their own link to see their match."],
+          ["2", "Draw", "Everyone is matched at random and no one gets themselves. Keeping couples apart is part of the $5 unlock."],
+          ["3", "Share private links", "You see your own match right away. Everyone else taps their own link."],
         ].map(([n, t, d]) => (
           <li key={n} className="card flex gap-4">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gold font-bold text-evergreen">{n}</span>

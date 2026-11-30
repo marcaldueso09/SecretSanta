@@ -7,8 +7,9 @@ import { Reveal } from "./Reveal";
 export const dynamic = "force-dynamic";
 export const metadata = { robots: { index: false } };
 
-export default async function RevealPage({ params }: { params: Promise<{ token: string }> }) {
+export default async function RevealPage({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ org?: string }> }) {
   const { token } = await params;
+  const { org } = await searchParams;
   const ctx = await loadByParticipantToken(token);
   if (!ctx) notFound();
   const { me, group, target, unlocked } = ctx;
@@ -25,6 +26,13 @@ export default async function RevealPage({ params }: { params: Promise<{ token: 
       {unlocked && (
         <div className="flex flex-col gap-3">
           <Link className="btn btn-secondary" href={`/r/${token}/wishlist`}>Wishlists</Link>
+        </div>
+      )}
+      {org && org === group.adminToken && (
+        <div className="card space-y-2 text-center">
+          <p className="font-semibold text-evergreen">Names are drawn!</p>
+          <p className="text-sm">Now send everyone else their own private link from your dashboard.</p>
+          <Link className="btn btn-primary" href={`/g/${org}`}>Go to my dashboard</Link>
         </div>
       )}
       <ViralFooter />

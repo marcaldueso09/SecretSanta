@@ -18,14 +18,13 @@ const createSchema = z.object({
 export async function createGroupAction(_: FormState, form: FormData): Promise<FormState> {
   const parsed = createSchema.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
-  const people = parsed.data.people
-    .split("\n")
-    .map((l) => l.trim())
-    .filter(Boolean)
-    .map((l) => {
-      const m = l.match(/^(.*?)[\s,]*<?([^\s<>@]+@[^\s<>@]+)>?$/);
-      return m && m[1] ? { name: m[1].trim(), email: m[2] } : { name: l };
-    });
+  let people: { name: string; email?: string }[] = [];
+  try {
+    const raw = z.array(z.object({ name: z.string().trim().min(1).max(60), email: z.string().trim().email().optional().or(z.literal("")) })).parse(JSON.parse(parsed.data.people));
+    people = raw.map((p) => ({ name: p.name, email: p.email || undefined }));
+  } catch {
+    return { error: "Check the names and emails. Each person needs a name, and emails must look like name@example.com." };
+  }
   if (people.length < 2) return { error: "Add at least 2 people." };
   let token: string;
   try {
@@ -59,7 +58,12 @@ export async function removePersonAction(token: string, participantId: string) {
   redirect(`/g/${token}`);
 }
 
-export async function drawAction(token: string, _: FormState): Promise<FormState> {
+export async function drawAction(token: string, _: FormState, form: FormData): Promise<FormState> {
+  const meId = String(form.get("me") ?? "");
+  if (!meId) return { error: "Pick which one you are first, so you can see your own match." };
+  const data = await loadGroupByAdmin(token);
+  const me = data?.people.find((p) => p.id === meId);
+  if (!me) return { error: "Pick which one you are from the list." };
   try {
     await runDraw(token);
     await sendInvites(token);
@@ -68,7 +72,8 @@ export async function drawAction(token: string, _: FormState): Promise<FormState
     if (e instanceof DrawError) return { error: e.message };
     throw e;
   }
-  redirect(`/g/${token}`);
+  // Straight to the organizer's own reveal page. Everyone else gets their link from the dashboard.
+  redirect(`/r/${me.token}?org=${encodeURIComponent(token)}`);
 }
 
 export async function saveExclusionsAction(token: string, _: FormState, form: FormData): Promise<FormState> {
