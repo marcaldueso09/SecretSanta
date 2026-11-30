@@ -1,6 +1,7 @@
 import "server-only";
 import { and, asc, eq } from "drizzle-orm";
-import { db, exclusions, groups, organizers, participants, wishlistItems } from "@/db";
+import { db, exclusions, groups, organizers, participants, paymentEvents, wishlistItems } from "@/db";
+import type { PaymentEvent } from "./payments/types";
 import { addToDraw, draw, DrawError } from "./draw";
 import { canAddParticipants, canUseExclusions, canUseWishlists, type GatedFeature } from "./entitlements";
 import { newToken } from "./tokens";
@@ -24,9 +25,7 @@ export async function createGroup(input: {
     .values({ email })
     .onConflictDoUpdate({ target: organizers.email, set: { email } })
     .returning();
-  const gate = canAddParticipants(0, input.people.length, org.unlocked);
-  if (!gate.allowed) throw new GateError(gate.feature);
-
+  // No gate here: big groups can be created, the paywall hits at the draw.
   const adminToken = newToken();
   const [group] = await db()
     .insert(groups)
@@ -118,6 +117,8 @@ export async function runDraw(adminToken: string) {
   const data = await loadGroupByAdmin(adminToken);
   if (!data) throw new Error("Group not found");
   if (data.group.drawnAt) throw new Error("Names are already drawn.");
+  const gate = canAddParticipants(data.people.length, 0, data.org.unlocked);
+  if (!gate.allowed) throw new GateError(gate.feature);
   // Exclusions stored while unlocked stay honored; free groups have none.
   const result = draw(data.people.map((p) => p.id), data.exclusions.map(toPair)); // throws DrawError
   for (const [giver, receiver] of Object.entries(result)) {
@@ -196,4 +197,21 @@ export function safeUrl(u?: string | null) {
 
 export async function unlockOrganizer(organizerId: string, paymentRef: string) {
   await db().update(organizers).set({ unlocked: true, unlockedAt: new Date(), paymentRef }).where(eq(organizers.id, organizerId));
+}
+
+/** Idempotent: a repeated webhook delivery does nothing. */
+export async function applyPaymentEvent(provider: string, evt: PaymentEvent) {
+  let organizerId = evt.organizerId;
+  if (!organizerId && evt.customerEmail) {
+    const [o] = await db().select().from(organizers).where(eq(organizers.email, evt.customerEmail.trim().toLowerCase()));
+    organizerId = o?.id;
+  }
+  const inserted = await db()
+    .insert(paymentEvents)
+    .values({ eventId: evt.eventId, provider, providerRef: evt.providerRef, status: evt.status, organizerId })
+    .onConflictDoNothing()
+    .returning();
+  if (!inserted.length || !organizerId) return;
+  if (evt.status === "paid") await unlockOrganizer(organizerId, evt.providerRef);
+  if (evt.status === "refunded") await db().update(organizers).set({ unlocked: false }).where(eq(organizers.id, organizerId));
 }

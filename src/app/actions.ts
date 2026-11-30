@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { addPerson, addWishlistItem, createGroup, deleteWishlistItem, DrawError, GateError, loadGroupByAdmin, removePerson, runDraw, setExclusions, toggleReserve } from "@/lib/groups";
 import { getPaymentProvider } from "@/lib/payments";
+import { sendInvites, sendOrganizerLink } from "@/lib/invites";
 
 export type FormState = { error?: string; gate?: string } | undefined;
 
@@ -30,12 +31,12 @@ export async function createGroupAction(_: FormState, form: FormData): Promise<F
   try {
     const { group } = await createGroup({ ...parsed.data, people });
     token = group.adminToken;
-    await runDraw(token);
+    await sendOrganizerLink(token);
   } catch (e) {
-    if (e instanceof GateError) return { error: "Free groups are limited to 6 people.", gate: e.feature };
     if (e instanceof DrawError) return { error: e.message };
     throw e;
   }
+  // The draw happens on the dashboard, after the organizer has had the chance to set exclusions.
   redirect(`/g/${token}`);
 }
 
@@ -43,7 +44,8 @@ export async function addPersonAction(token: string, _: FormState, form: FormDat
   const name = String(form.get("name") ?? "").trim();
   if (!name) return { error: "Enter a name." };
   try {
-    await addPerson(token, name, String(form.get("email") ?? ""));
+    const p = await addPerson(token, name, String(form.get("email") ?? ""));
+    await sendInvites(token, [p.id]);
   } catch (e) {
     if (e instanceof GateError) return { error: "Free groups are limited to 6 people.", gate: e.feature };
     if (e instanceof DrawError) return { error: e.message };
@@ -60,7 +62,9 @@ export async function removePersonAction(token: string, participantId: string) {
 export async function drawAction(token: string, _: FormState): Promise<FormState> {
   try {
     await runDraw(token);
+    await sendInvites(token);
   } catch (e) {
+    if (e instanceof GateError) return { error: "This group is over the free limit of 6 people. Unlock to draw.", gate: e.feature };
     if (e instanceof DrawError) return { error: e.message };
     throw e;
   }
@@ -85,7 +89,8 @@ export async function startUnlockAction(token: string) {
   const session = await getPaymentProvider().createCheckout({
     organizerId: data.org.id,
     organizerEmail: data.org.email,
-    returnUrl: `${base}/g/${token}`,
+    returnUrl: `${base}/g/${token}?paid=1`,
+    cancelUrl: `${base}/g/${token}`,
   });
   redirect(session.url);
 }

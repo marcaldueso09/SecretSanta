@@ -10,13 +10,15 @@ import { loadGroupByAdmin } from "@/lib/groups";
 export const dynamic = "force-dynamic";
 export const metadata = { robots: { index: false } };
 
-export default async function Dashboard({ params }: { params: Promise<{ token: string }> }) {
+export default async function Dashboard({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ paid?: string }> }) {
   const { token } = await params;
+  const { paid } = await searchParams;
   const data = await loadGroupByAdmin(token);
   if (!data) notFound();
   const { group, org, people } = data;
   const base = process.env.APP_URL ?? "";
   const drawn = !!group.drawnAt;
+  const overFree = !org.unlocked && people.length > FREE_PARTICIPANT_LIMIT;
   const atFreeLimit = !org.unlocked && people.length >= FREE_PARTICIPANT_LIMIT;
   const exSet = new Set(data.exclusions.map((e) => `${e.giverId}:${e.receiverId}`));
   const inviteText = (p: { name: string; token: string }) => `Hi ${p.name}! Here's your private Secret Santa link for ${group.name}: ${base}/r/${p.token}`;
@@ -28,6 +30,10 @@ export default async function Dashboard({ params }: { params: Promise<{ token: s
         <p className="text-sm">{[group.exchangeDate, group.budget && `Budget ${group.budget}`].filter(Boolean).join(" · ")}</p>
         <p className="mt-2 text-sm text-evergreen/70">Bookmark this page. It&apos;s your organizer link, keep it private. You can&apos;t see who drew whom, that stays a surprise.</p>
       </div>
+
+      {paid && (org.unlocked
+        ? <p className="card border-2 border-gold">Unlocked, thank you! Everything is available for all your groups.</p>
+        : <p className="card">Confirming your payment… refresh in a few seconds.</p>)}
 
       <section className="space-y-2">
         <h2 className="text-xl font-bold">People ({people.length}{org.unlocked ? "" : ` / ${FREE_PARTICIPANT_LIMIT} free`})</h2>
@@ -53,7 +59,9 @@ export default async function Dashboard({ params }: { params: Promise<{ token: s
       </section>
 
       {!drawn && people.length >= 2 && (
-        <ActionForm action={drawAction.bind(null, token)} submit="Draw names" />
+        overFree
+          ? <UnlockCard token={token} reason={`${people.length} people is over the free limit of ${FREE_PARTICIPANT_LIMIT}. Unlock to draw.`} />
+          : <div className="card space-y-2"><p className="font-semibold text-evergreen">Set any exclusions below, then draw.</p><ActionForm action={drawAction.bind(null, token)} submit="Draw names" /></div>
       )}
 
       <section className="space-y-3">

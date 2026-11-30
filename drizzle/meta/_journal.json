@@ -8,6 +8,13 @@
       "when": 1796032139576,
       "tag": "0000_bizarre_shaman",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796034551383,
+      "tag": "0001_conscious_slipstream",
+      "breakpoints": true
     }
   ]
 }

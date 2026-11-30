@@ -57,3 +57,13 @@ export const wishlistItems = pgTable("wishlist_items", {
   position: integer("position").notNull().default(0),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
+
+/** Processed payment webhooks, for idempotency. */
+export const paymentEvents = pgTable("payment_events", {
+  eventId: text("event_id").primaryKey(),
+  provider: text("provider").notNull(),
+  providerRef: text("provider_ref").notNull(),
+  status: text("status").notNull(),
+  organizerId: uuid("organizer_id"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});

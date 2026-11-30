@@ -25,7 +25,10 @@ export default function Home() {
         <p className="mt-2 font-display text-2xl text-evergreen">You&apos;re Secret Santa for Sam</p>
         <p className="text-sm">Budget $20 · Dec 20</p>
       </section>
-      <footer className="text-sm text-evergreen/70">One-time $5 unlock for bigger groups, exclusions and wishlists. No subscription.</footer>
+      <section className="card space-y-2">
+        <h2 className="text-xl font-bold">Free up to 6. $5 once for more.</h2>
+        <p className="text-sm">Bigger groups, exclusions and wishlists with gift links, for all your groups. No subscription, 14-day refund. <Link className="underline" href="/pricing">See pricing</Link></p>
+      </section>
     </div>
   );
 }
