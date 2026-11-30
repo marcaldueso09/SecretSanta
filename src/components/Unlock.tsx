@@ -1,6 +1,5 @@
-import { startUnlockAction } from "@/app/actions";
 import { UNLOCK_PRICE_USD } from "@/lib/entitlements";
-import { Submit } from "./Submit";
+import { UnlockButton } from "./UnlockButton";
 
 export function UnlockCard({ token, reason }: { token?: string; reason?: string }) {
   return (
@@ -13,11 +12,7 @@ export function UnlockCard({ token, reason }: { token?: string; reason?: string 
         <li>Wishlists with gift links</li>
         <li>Covers every group you organize. No subscription.</li>
       </ul>
-      {token && (
-        <form action={startUnlockAction.bind(null, token)}>
-          <Submit>Unlock for ${UNLOCK_PRICE_USD}</Submit>
-        </form>
-      )}
+      {token && <UnlockButton token={token} />}
     </div>
   );
 }

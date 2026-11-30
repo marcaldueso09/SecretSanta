@@ -82,17 +82,29 @@ export async function saveExclusionsAction(token: string, _: FormState, form: Fo
   redirect(`/g/${token}`);
 }
 
-export async function startUnlockAction(token: string) {
-  const data = await loadGroupByAdmin(token);
-  if (!data) throw new Error("Group not found");
-  const base = process.env.APP_URL ?? "http://localhost:3000";
-  const session = await getPaymentProvider().createCheckout({
-    organizerId: data.org.id,
-    organizerEmail: data.org.email,
-    returnUrl: `${base}/g/${token}?paid=1`,
-    cancelUrl: `${base}/g/${token}`,
-  });
-  redirect(session.url);
+export async function startUnlockAction(token: string, _: FormState): Promise<FormState> {
+  let url: string;
+  try {
+    const data = await loadGroupByAdmin(token);
+    if (!data) return { error: "We couldn't find this group." };
+    const base = process.env.APP_URL ?? "http://localhost:3000";
+    const session = await getPaymentProvider().createCheckout({
+      organizerId: data.org.id,
+      organizerEmail: data.org.email,
+      returnUrl: `${base}/g/${token}?paid=1`,
+      cancelUrl: `${base}/g/${token}`,
+    });
+    url = session.url;
+  } catch (e) {
+    console.error("Unlock checkout failed:", e);
+    const msg = e instanceof Error ? e.message : "";
+    return {
+      error: /is not set|not configured|disabled in production|Unknown payment provider/.test(msg)
+        ? "Payments aren't set up on this site yet, so the unlock can't be bought right now."
+        : "We couldn't open checkout. Please try again in a moment, or contact us if it keeps happening.",
+    };
+  }
+  redirect(url);
 }
 
 export async function addWishlistAction(token: string, _: FormState, form: FormData): Promise<FormState> {
