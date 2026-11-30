@@ -32,7 +32,7 @@ export default async function Dashboard({ params, searchParams }: { params: Prom
       <div>
         <h1 className="text-3xl font-bold">{group.name}</h1>
         <p className="text-sm">{[group.exchangeDate, group.budget && `Budget ${group.budget}`].filter(Boolean).join(" · ")}</p>
-        <p className="mt-2 text-sm text-evergreen/70">Bookmark this page. It&apos;s your organizer link, keep it private. You can&apos;t see who drew whom, that stays a surprise.</p>
+        <p className="mt-2 text-sm text-muted">Bookmark this page. It&apos;s your organizer link, keep it private. You can&apos;t see who drew whom, that stays a surprise.</p>
       </div>
 
       {paid && (org.unlocked
@@ -46,7 +46,7 @@ export default async function Dashboard({ params, searchParams }: { params: Prom
             <Card as="li" key={p.id}  className="space-y-2">
               <div className="flex items-center justify-between">
                 <strong>{p.name}</strong>
-                <span className={`text-sm ${p.seenAt ? "text-evergreen" : "text-evergreen/60"}`}>{!drawn ? "Not drawn yet" : p.seenAt ? "Seen ✓" : "Not yet seen"}</span>
+                <span className={`text-sm ${p.seenAt ? "text-evergreen" : "text-muted"}`}>{!drawn ? "Not drawn yet" : p.seenAt ? "Seen ✓" : "Not yet seen"}</span>
               </div>
               {drawn && (
                 <div className="flex flex-wrap gap-2">
@@ -75,7 +75,7 @@ export default async function Dashboard({ params, searchParams }: { params: Prom
         ) : (
           <ActionForm action={addPersonAction.bind(null, token)} fields={[{ name: "name", placeholder: "Name" }, { name: "email", placeholder: "Email (optional)", type: "email" }]} submit="Add person" />
         )}
-        {drawn && <p className="text-sm text-evergreen/70">Adding someone after the draw only changes two matches. Everyone else keeps theirs.</p>}
+        {drawn && <p className="text-sm text-muted">Adding someone after the draw only changes two matches. Everyone else keeps theirs.</p>}
       </section>
 
       <section className="space-y-3">

@@ -23,7 +23,7 @@ export default function Home() {
         ))}
       </ol>
       <Card as="section"  className="border-2 border-dashed border-gold text-center">
-        <p className="text-sm uppercase tracking-wide text-evergreen/70">A sample reveal</p>
+        <p className="text-sm uppercase tracking-wide text-muted">A sample reveal</p>
         <p className="mt-2 font-display text-2xl text-evergreen">You&apos;re Secret Santa for Sam</p>
         <p className="text-sm">Budget $20 · Dec 20</p>
       </Card>
